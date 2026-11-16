@@ -4,7 +4,7 @@
 
 ## 当前状态
 
-项目规划阶段。仓库目前包含初始文档，没有 Android 应用代码、APK 或实机验证结果。
+0.1 音频原型：已实现本地选曲、播放/暂停、进度跳转、后台媒体会话、音频链路诊断和官方 libFLAC 扩展。尚未完成实体手机/USB DAC 的端到端验证。
 
 仓库：[fastchenn/k-music](https://github.com/fastchenn/k-music)；应用显示名称：K Music；当前可见性：私有。
 
@@ -21,7 +21,7 @@
 
 ## 技术方向
 
-新建独立工程，使用成熟的解码与播放组件。初选 Kotlin + AndroidX Media3，针对精度和输出需求审查并扩展解码器及 AudioSink。必要时引入经审核的原生组件，不自行重写成熟音频编解码器。
+新建独立工程，使用成熟的解码与播放组件。采用 Kotlin + AndroidX Media3 1.11.1，以及其官方 FLAC 扩展（libFLAC 1.5.0），审查并扩展 AudioSink。必要时引入经审核的原生组件，不自行重写成熟音频编解码器。
 
 USB 优先评估 Android 14+ 官方 AudioMixerAttributes BIT_PERFECT 路径。独立用户态 USB 驱动作为后续独立验证项目，不能仅凭 README 宣传直接认定可靠。
 
@@ -30,3 +30,31 @@ USB 优先评估 Android 14+ 官方 AudioMixerAttributes BIT_PERFECT 路径。�
 ## 开源与依赖
 
 尚未选择本项目许可证，也未复制第三方项目代码。选择具体依赖或复用代码前检查其实际许可证、传递依赖与必要的声明。
+
+## 运行与构建
+
+需要 Android 8.0+；当前首版支持 RIFF/WAV 整数 PCM 与原生 FLAC，16/24 bit，1–2 声道，8–192 kHz。只通过系统文件选择器读取用户授权的文件，不需要全盘文件权限、网络权限或 root。
+
+使用 Android Studio 或 JDK 17 + Android SDK 36：
+
+```sh
+python3 tools/prepare_native.py
+python3 tools/generate_fixtures.py  # 需要 FFmpeg，仅生成测试素材
+./gradlew testDebugUnitTest lintDebug assembleDebug assembleDebugAndroidTest
+# 有连接的设备/模拟器时执行：
+./gradlew connectedDebugAndroidTest
+```
+
+首次构建会安装 NDK 27.2.12479018 与 CMake 3.22.1。APK 位于 `app/build/outputs/apk/debug/app-debug.apk`。GitHub Actions 同时构建并执行原生解码精度测试，产物名 `k-music-debug`。
+
+## 本版音频边界
+
+- FLAC 使用官方原生扩展；24 bit 整数经 Media3 float32 表示输出，16 bit 保持 PCM16。不开启 EQ、ReplayGain、HAGC、跳过静音或 offload。
+- 对超出本版范围的格式明确报错；检测到提交格式降精度或改采样率时暂停，不无提示降级。
+- 音频焦点丢失时暂停，不主动用软件衰减继续播放；拔出耳机时暂停。
+- 诊断区分别展示文件元数据、送入 sink 的 PCM 和 AudioTrack 提交配置。已连接输出设备列表不等于实际活动路由。
+- Android 14+ 查询 USB bit-perfect 能力；本版**尚未启用**官方 bit-perfect 输出，也未集成独立 USB 驱动。普通播放不能保证系统混音之后仍然逐位一致。
+- 原生解码和 float 转换测试不能证明 DAC 已收到相同数据；当前没有物理数字输出测量结果。
+- 首版每次打开一首文件；音乐库、播放列表、无缝切歌和视觉设计留待后续。
+
+第三方源代码与版权说明见 [third_party](third_party/README.md)。

@@ -1,0 +1,5 @@
+-keep class androidx.media3.decoder.flac.FlacLibrary { *; }
+-keep class androidx.media3.decoder.flac.LibflacAudioRenderer { public <init>(...); }
+-keep class androidx.media3.decoder.flac.FlacExtractor { public <init>(...); }
+-keepclasseswithmembernames class * { native <methods>; }
+-keep class androidx.media3.decoder.flac.FlacDecoderJni { *; }

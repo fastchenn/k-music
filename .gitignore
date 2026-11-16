@@ -9,3 +9,7 @@ local.properties
 .externalNativeBuild/
 .cxx/
 .DS_Store
+# Fetched pinned upstream source; restored with tools/prepare_native.py
+/decoder-flac/src/main/jni/libflac/
+/test-fixtures/
+/app/src/androidTest/assets/pcm/
