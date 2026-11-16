@@ -1,2 +1,32 @@
-# k-music
-K Music: Android local music player focused on verifiable audio fidelity and bit-perfect USB playback where supported.
+# K Music
+
+一款以可验证的音频忠实还原为首要目标的 Android 本地音乐播放器。
+
+## 当前状态
+
+项目规划阶段。仓库目前包含初始文档，没有 Android 应用代码、APK 或实机验证结果。
+
+仓库：[fastchenn/k-music](https://github.com/fastchenn/k-music)；应用显示名称：K Music；当前可见性：私有。
+
+## 首要目标
+
+- 正确解码本地无损音频，保留源采样数据、声道关系和有效精度。
+- 默认关闭 EQ、ReplayGain、响度统一、淡入淡出、交叉淡化、空间音效及变速。
+- 应用增益为 1.0；硬件不支持原始格式时明确报告限制，避免无提示降级。
+- 在设备支持并经过验证的 USB 路径上实现 bit-perfect；普通系统输出和蓝牙不承诺端到端 bit-perfect。
+- 保留正常的音频焦点和暂停行为。收到需要降低音量的焦点事件时优先暂停，避免为了保持增益而压过通话。
+- 界面暂时仅满足选文件、播放、暂停、跳转和查看输出状态。
+
+“无损解码”“按原采样率配置”“系统声明 bit-perfect”和“已测得输出采样一致”是不同的结论，分别记录。
+
+## 技术方向
+
+新建独立工程，使用成熟的解码与播放组件。初选 Kotlin + AndroidX Media3，针对精度和输出需求审查并扩展解码器及 AudioSink。必要时引入经审核的原生组件，不自行重写成熟音频编解码器。
+
+USB 优先评估 Android 14+ 官方 AudioMixerAttributes BIT_PERFECT 路径。独立用户态 USB 驱动作为后续独立验证项目，不能仅凭 README 宣传直接认定可靠。
+
+架构和验收要求见 [技术决策](docs/architecture.md)、[验收标准](docs/verification.md) 与 [路线图](docs/roadmap.md)。
+
+## 开源与依赖
+
+尚未选择本项目许可证，也未复制第三方项目代码。选择具体依赖或复用代码前检查其实际许可证、传递依赖与必要的声明。
