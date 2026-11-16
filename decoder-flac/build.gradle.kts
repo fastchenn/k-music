@@ -8,7 +8,7 @@ android {
         ndk { abiFilters += listOf("arm64-v8a", "x86_64") }
         externalNativeBuild {
             cmake {
-                arguments("-DWITH_OGG=OFF", "-DINSTALL_MANPAGES=OFF", "-DBUILD_SHARED_LIBS=OFF", "-DBUILD_PROGRAMS=OFF", "-DBUILD_EXAMPLES=OFF", "-DBUILD_TESTING=OFF", "-DBUILD_CXXLIBS=OFF")
+                arguments("-DANDROID_SUPPORT_FLEXIBLE_PAGE_SIZES=ON", "-DWITH_OGG=OFF", "-DINSTALL_MANPAGES=OFF", "-DBUILD_SHARED_LIBS=OFF", "-DBUILD_PROGRAMS=OFF", "-DBUILD_EXAMPLES=OFF", "-DBUILD_TESTING=OFF", "-DBUILD_CXXLIBS=OFF")
                 targets("flacJNI")
             }
         }

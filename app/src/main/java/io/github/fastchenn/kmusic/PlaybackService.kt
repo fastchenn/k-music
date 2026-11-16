@@ -78,7 +78,7 @@ class PlaybackService : MediaSessionService() {
         })
         player.addAnalyticsListener(object : AnalyticsListener {
             override fun onAudioDecoderInitialized(eventTime: AnalyticsListener.EventTime, decoderName: String, initializedTimestampMs: Long, initializationDurationMs: Long) {
-                AudioDiagnostics.decoder = decoderName
+                AudioDiagnostics.decoder = decoderName + if (AudioDiagnostics.source?.container == "FLAC") "（FLAC 由 libFLAC extractor 解码）" else ""
             }
             override fun onAudioTrackInitialized(eventTime: AnalyticsListener.EventTime, config: AudioSink.AudioTrackConfig) {
                 AudioDiagnostics.submitted = AudioDiagnostics.track(config)
@@ -96,13 +96,14 @@ class PlaybackService : MediaSessionService() {
         session = MediaSession.Builder(this, player).setSessionActivity(intent)
             .setCallback(object : MediaSession.Callback {
                 override fun onConnect(session: MediaSession, controller: MediaSession.ControllerInfo): MediaSession.ConnectionResult {
-                    return if (controller.uid == Process.myUid()) super.onConnect(session, controller)
+                    return if ((controller.uid == Process.myUid() || controller.isTrusted)) super.onConnect(session, controller)
                     else MediaSession.ConnectionResult.reject()
                 }
                 override fun onAddMediaItems(session: MediaSession, controller: MediaSession.ControllerInfo, mediaItems: MutableList<MediaItem>): ListenableFuture<MutableList<MediaItem>> {
                     val future = SettableFuture.create<MutableList<MediaItem>>()
                     io.execute {
                         try {
+                            require(controller.uid == Process.myUid()) { "只能由 K Music 打开本地文件。" }
                             require(mediaItems.size == 1) { "首版每次只打开一首本地音频。" }
                             val uri = requireNotNull(mediaItems.single().localConfiguration?.uri)
                             require(uri.scheme == "content") { "只接受系统文件选择器授权的本地文件。" }
