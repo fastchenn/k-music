@@ -26,14 +26,21 @@ jobs:
         run: |
           python3 tools/prepare_native.py
           python3 tools/generate_fixtures.py
-      - name: Build, unit tests, lint, and instrumentation APK
-        run: ./gradlew --no-daemon --max-workers=2 testDebugUnitTest lintDebug assembleDebug assembleDebugAndroidTest
+      - name: Build debug APK and run unit tests
+        run: ./gradlew --no-daemon --max-workers=2 :app:testDebugUnitTest :app:assembleDebug :app:assembleDebugAndroidTest
       - name: Upload debug APK
         uses: actions/upload-artifact@v4
         with:
           name: k-music-debug
           path: app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
+      - name: Run app and decoder lint
+        run: ./gradlew --no-daemon --max-workers=2 :app:lintDebug :decoder-flac:lintDebug
+      - name: Enable emulator hardware acceleration
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
       - name: Verify packaged libFLAC and 24-bit PCM conversion on Android
         uses: reactivecircus/android-emulator-runner@v2
         with:
@@ -51,4 +58,6 @@ jobs:
           name: audio-test-reports
           path: |
             app/build/reports/
+            app/build/test-results/
+            decoder-flac/build/reports/
             app/build/outputs/androidTest-results/
