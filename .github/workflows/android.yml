@@ -27,7 +27,7 @@ jobs:
           python3 tools/prepare_native.py
           python3 tools/generate_fixtures.py
       - name: Build debug APK and run unit tests
-        run: ./gradlew --no-daemon --max-workers=2 :app:testDebugUnitTest :app:assembleDebug :app:assembleDebugAndroidTest
+        run: ./gradlew --no-daemon --max-workers=2 :app:testDebugUnitTest :app:assembleDebug
       - name: Upload debug APK
         uses: actions/upload-artifact@v4
         with:

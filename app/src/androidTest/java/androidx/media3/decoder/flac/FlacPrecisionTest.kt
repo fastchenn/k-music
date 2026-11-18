@@ -1,7 +1,6 @@
-package androidx.media3.exoplayer.audio
+package androidx.media3.decoder.flac
 
-import androidx.media3.decoder.flac.FlacDecoderJni
-import androidx.media3.decoder.flac.FlacLibrary
+import androidx.media3.exoplayer.audio.ToFloatPcmAudioProcessor
 import androidx.media3.common.audio.AudioProcessor
 import androidx.media3.common.C
 import androidx.media3.common.util.UnstableApi
