@@ -134,9 +134,11 @@ class MainActivity : Activity() {
         player?.pause()
         io.execute {
             val result = runCatching {
-                val flags = data.flags and Intent.FLAG_GRANT_READ_URI_PERMISSION
-                if (data.flags and Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION != 0) {
-                    runCatching { contentResolver.takePersistableUriPermission(uri, flags) }
+                val readGrant = Intent.FLAG_GRANT_READ_URI_PERMISSION
+                val hasReadGrant = data.flags and readGrant != 0
+                val canPersistGrant = data.flags and Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION != 0
+                if (hasReadGrant && canPersistGrant) {
+                    runCatching { contentResolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION) }
                 }
                 val info = contentResolver.openInputStream(uri).use { SourceProbe.read(requireNotNull(it)).requireSupported() }
                 var name = "本地音频"
