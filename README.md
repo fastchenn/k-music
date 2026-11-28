@@ -50,6 +50,7 @@ python3 tools/generate_fixtures.py  # 需要 FFmpeg，仅生成测试素材
 ## 本版音频边界
 
 - FLAC 使用官方原生扩展；24 bit 整数经 Media3 float32 表示输出，16 bit 保持 PCM16。不开启 EQ、ReplayGain、HAGC、跳过静音或 offload。
+- 构建时关闭 Media3 1.11.1 内置的 20 毫秒起播渐强，保持 PCM 从首个样本起的原始幅度。
 - 对超出本版范围的格式明确报错。在音频写入 AudioTrack 之前核对位深、采样率和声道，配置不匹配时停止播放。
 - 音频焦点丢失时暂停，不主动用软件衰减继续播放；拔出耳机时暂停。
 - 诊断区分别展示文件元数据、送入 sink 的 PCM 和 AudioTrack 提交配置。已连接输出设备列表不等于实际活动路由。
