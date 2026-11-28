@@ -154,7 +154,6 @@ class MainActivity : Activity() {
                     val item = MediaItem.Builder().setUri(uri)
                         .setMimeType(if (info.container == "FLAC") MimeTypes.AUDIO_FLAC else MimeTypes.AUDIO_WAV)
                         .setMediaMetadata(MediaMetadata.Builder().setTitle(name).build()).build()
-                    AudioDiagnostics.reset(info)
                     val p = player
                     if (p == null) pendingItem = item else { p.setMediaItem(item); p.prepare(); p.play() }
                 }.onFailure { title.text = "无法播放：${it.message}"; AudioDiagnostics.error = it.message ?: "文件无效" }

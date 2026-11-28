@@ -4,7 +4,7 @@
 
 ## 当前状态
 
-0.1 音频原型：已实现本地选曲、播放/暂停、进度跳转、后台媒体会话、音频链路诊断和官方 libFLAC 扩展。尚未完成实体手机/USB DAC 的端到端验证。
+0.1 音频原型：已实现本地选曲、播放/暂停、进度跳转、后台媒体会话、音频链路诊断和官方 libFLAC 扩展。每首文件的解码和输出配置单独校验。尚未完成实体手机/USB DAC 的端到端验证。
 
 仓库：[fastchenn/k-music](https://github.com/fastchenn/k-music)；应用显示名称：K Music；当前可见性：私有。
 
@@ -50,11 +50,11 @@ python3 tools/generate_fixtures.py  # 需要 FFmpeg，仅生成测试素材
 ## 本版音频边界
 
 - FLAC 使用官方原生扩展；24 bit 整数经 Media3 float32 表示输出，16 bit 保持 PCM16。不开启 EQ、ReplayGain、HAGC、跳过静音或 offload。
-- 对超出本版范围的格式明确报错；检测到提交格式降精度或改采样率时暂停，不无提示降级。
+- 对超出本版范围的格式明确报错。在音频写入 AudioTrack 之前核对位深、采样率和声道，配置不匹配时停止播放。
 - 音频焦点丢失时暂停，不主动用软件衰减继续播放；拔出耳机时暂停。
 - 诊断区分别展示文件元数据、送入 sink 的 PCM 和 AudioTrack 提交配置。已连接输出设备列表不等于实际活动路由。
 - Android 14+ 查询 USB bit-perfect 能力；本版**尚未启用**官方 bit-perfect 输出，也未集成独立 USB 驱动。普通播放不能保证系统混音之后仍然逐位一致。
-- 原生解码和 float 转换测试不能证明 DAC 已收到相同数据；当前没有物理数字输出测量结果。
+- Android 模拟器测试逐样本比较 WAV / FLAC 的参考 PCM 与交给 AudioTrack 的缓冲区。当前没有物理数字输出测量结果。
 - 首版每次打开一首文件；音乐库、播放列表、无缝切歌和视觉设计留待后续。
 
 第三方源代码与版权说明见 [third_party](third_party/README.md)。
