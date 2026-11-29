@@ -8,23 +8,26 @@ import android.os.Build
 import androidx.annotation.RequiresApi
 import androidx.media3.common.C
 import androidx.media3.common.Format
+import androidx.media3.common.MediaItem
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.audio.AudioSink
 
+internal class PlaybackSource(val info: SourceInfo) {
+    @Volatile var decoded = "等待解码"
+    @Volatile var submitted = "等待输出"
+    @Volatile var decoder = if (info.container == "FLAC") "libFLAC extractor" else "WAV PCM"
+    @Volatile var underruns = 0
+}
+
+@get:UnstableApi
+internal val MediaItem?.playbackSource: PlaybackSource?
+    get() = this?.localConfiguration?.tag as? PlaybackSource
+
 @UnstableApi
 object AudioDiagnostics {
-    @Volatile var source: SourceInfo? = null
-    @Volatile var decoded = "尚未收到 PCM"
-    @Volatile var submitted = "尚未初始化"
-    @Volatile var decoder = "尚未初始化"
+    @Volatile internal var source: PlaybackSource? = null
     @Volatile var error = ""
-    @Volatile var underruns = 0
-    @Volatile var submittedEncoding = C.ENCODING_INVALID
 
-    fun reset(info: SourceInfo) {
-        source = info; decoded = "等待解码"; submitted = "等待输出"; decoder = "等待解码"
-        error = ""; underruns = 0; submittedEncoding = C.ENCODING_INVALID
-    }
     fun pcm(format: Format): String = "${format.sampleRate} Hz · ${encoding(format.pcmEncoding)} · ${format.channelCount} 声道"
     fun track(config: AudioSink.AudioTrackConfig): String =
         "${config.sampleRate} Hz · ${encoding(config.encoding)} · channelMask=${config.channelConfig} · offload=${config.offload}"
@@ -36,13 +39,14 @@ object AudioDiagnostics {
         else -> "encoding=$value"
     }
     fun report(context: Context): String = buildString {
-        appendLine("文件参数：${source?.description() ?: "未选择文件"}")
-        appendLine("解码器：$decoder")
-        appendLine("送入 AudioSink 的 PCM：$decoded")
-        appendLine("AudioTrack 提交配置：$submitted")
+        val current = source
+        appendLine("文件参数：${current?.info?.description() ?: "未选择文件"}")
+        appendLine("解码器：${current?.decoder ?: "尚未初始化"}")
+        appendLine("送入 AudioSink 的 PCM：${current?.decoded ?: "尚未收到 PCM"}")
+        appendLine("AudioTrack 提交配置：${current?.submitted ?: "尚未初始化"}")
         appendLine("应用增益 1.0 · 速度 1.0 · EQ/音量统一/跳过静音关闭")
         appendLine("24 bit 使用 float32 表示；未验证硬件最终输出。")
-        appendLine("缓冲欠载：$underruns")
+        appendLine("缓冲欠载：${current?.underruns ?: 0}")
         appendLine("\n输出证据：普通系统路径，端到端 bit-perfect 未验证。")
         appendLine("实际 DAC 采样率/位深：未知（不能由文件或提交配置推断）。")
         appendLine("\n${devices(context)}")
