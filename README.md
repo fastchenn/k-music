@@ -4,9 +4,9 @@
 
 ## 当前状态
 
-0.1 音频原型：已实现本地选曲、播放/暂停、进度跳转、后台媒体会话、音频链路诊断和官方 libFLAC 扩展。每首文件的解码和输出配置单独校验。尚未完成实体手机/USB DAC 的端到端验证。
+`v0.1.0`：已实现本地选曲、播放/暂停、进度跳转、后台媒体会话、音频链路诊断和官方 libFLAC 扩展。每首文件的解码和输出配置单独校验。尚未完成实体手机/USB DAC 的端到端验证。
 
-仓库：[fastchenn/k-music](https://github.com/fastchenn/k-music)；应用显示名称：K Music；当前可见性：私有。
+[下载正式版 APK](https://github.com/fastchenn/k-music/releases/latest)
 
 ## 首要目标
 
@@ -27,9 +27,9 @@ USB 优先评估 Android 14+ 官方 AudioMixerAttributes BIT_PERFECT 路径。�
 
 架构和验收要求见 [技术决策](docs/architecture.md)、[验收标准](docs/verification.md) 与 [路线图](docs/roadmap.md)。
 
-## 开源与依赖
+## 源码与依赖
 
-尚未选择本项目许可证，也未复制第三方项目代码。选择具体依赖或复用代码前检查其实际许可证、传递依赖与必要的声明。
+K Music 原创代码尚未选择开源许可证。第三方组件及许可证见 [third_party](third_party/README.md)。
 
 ## 运行与构建
 
@@ -58,4 +58,3 @@ python3 tools/generate_fixtures.py  # 需要 FFmpeg，仅生成测试素材
 - Android 模拟器测试逐样本比较 WAV / FLAC 的参考 PCM 与交给 AudioTrack 的缓冲区。当前没有物理数字输出测量结果。
 - 首版每次打开一首文件；音乐库、播放列表、无缝切歌和视觉设计留待后续。
 
-第三方源代码与版权说明见 [third_party](third_party/README.md)。
