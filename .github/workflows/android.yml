@@ -51,6 +51,15 @@ jobs:
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
           script: ./gradlew --no-daemon --max-workers=2 connectedDebugAndroidTest
+      - name: Build unsigned v0.1.0 APK for signing
+        run: ./gradlew --no-daemon --max-workers=2 :app:assembleRelease
+      - name: Upload unsigned APK for signing
+        uses: actions/upload-artifact@v4
+        with:
+          name: k-music-v0.1.0-unsigned
+          path: app/build/outputs/apk/release/app-release-unsigned.apk
+          if-no-files-found: error
+          retention-days: 1
       - name: Upload test reports
         if: always()
         uses: actions/upload-artifact@v4
